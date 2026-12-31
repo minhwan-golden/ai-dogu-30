@@ -35,3 +35,9 @@ API 키는 절대 index.html에 넣지 마세요.
 ## 광고 붙이기
 애드센스 승인을 받은 뒤 index.html의 "광고 자리" 칸을 받은 광고 코드로 바꾸면 돼요.
 승인에는 개인정보처리방침, 이용약관, 문의 페이지가 보통 필요해요.
+
+## 페이지 고치기 (2026-12-31 추가)
+- 도구 내용(설명, 예시, 사용 순서)은 `site/data.js`, 계산기 예시는 `site/examples.js`에 있어요.
+- 고친 뒤 `node build.js`를 실행하면 `public/index.html`, `public/tools/*.html`, `sitemap.xml`이 새로 만들어져요.
+- 계산기(생활·돈·글자·재미)는 AI를 쓰지 않고 브라우저에서 계산해요(`public/app.js`). AI 도구만 하루 사용 횟수 제한이 있어요.
+- 도메인을 연결하면 `SITE_URL=https://내주소 node build.js`로 사이트맵 주소를 바꿔 주세요.

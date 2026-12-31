@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ai-dogu-30.onrender.com/sitemap.xml

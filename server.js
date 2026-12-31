@@ -1,4 +1,4 @@
-// AI 도구함 30 서버
+// AI 도구함 서버
 // 하는 일: 페이지(public/index.html)를 보여 주고, /api/ai 요청을 Claude API로 넘겨 답을 돌려줌
 // 따로 설치할 것 없음 (Node 18 이상만 있으면 됨)
 //
@@ -27,39 +27,8 @@ const MAX_TOKENS = parseInt(process.env.MAX_TOKENS || "800", 10);
 const PORT = parseInt(process.env.PORT || "3000", 10);
 const MAX_INPUT = 4000; // 입력 글자 수 상한
 
-// 도구 이름 목록 (페이지와 같아야 함). 목록에 없는 도구 이름은 거절
-const TOOLS = {
-  "블로그 글 쓰기": "주제만 넣으면 블로그 글 한 편",
-  "SNS 문구": "인스타·스레드용 짧은 글과 해시태그",
-  "상품 설명": "쇼핑몰 상세페이지 문구",
-  "유튜브 대본": "영상 대본과 제목 아이디어",
-  "맞춤법·문장 다듬기": "어색한 문장을 자연스럽게",
-  "시·노랫말 짓기": "원하는 느낌의 짧은 창작",
-  "번역기": "자연스러운 한국어↔외국어 번역",
-  "외국어 메일": "해외 거래처용 메일",
-  "긴 글 요약": "기사·보고서를 세 줄로",
-  "회의록 정리": "결정 사항과 할 일 뽑기",
-  "핵심 키워드": "글에서 중요한 단어 뽑기",
-  "이메일 작성": "상황만 말하면 정중한 메일",
-  "보고서 뼈대": "목차와 항목 잡기",
-  "엑셀 수식 도우미": "하고 싶은 계산을 수식으로",
-  "자기소개서": "지원 회사에 맞춘 자소서",
-  "면접 질문 연습": "예상 질문과 답변 예시",
-  "사업 아이디어": "주제별 사업 아이디어",
-  "개념 쉽게 설명": "어려운 내용을 초등학생 눈높이로",
-  "퀴즈 만들기": "공부한 내용으로 문제 출제",
-  "영어 회화 연습": "상황별 영어 대화",
-  "수학 풀이": "풀이 과정을 단계별로",
-  "코드 설명": "코드가 하는 일을 한국어로",
-  "코드 만들기": "원하는 기능의 코드",
-  "오류 해결": "에러 메시지 원인과 해결법",
-  "오늘 뭐 먹지": "냉장고 재료로 요리 추천",
-  "여행 일정": "도시별 하루 일정 짜기",
-  "선물 추천": "받을 사람에 맞는 선물",
-  "운동 루틴": "내 수준에 맞는 운동 계획",
-  "이름·닉네임 짓기": "가게·게임·반려동물 이름",
-  "오늘의 운세 이야기": "재미로 보는 하루 이야기",
-};
+// AI 도구 목록은 site/data.js에서 가져옴. 목록에 없는 도구 이름은 거절 (계산 도구는 AI를 쓰지 않음)
+const TOOLS = Object.fromEntries(require("./site/data").AI_TOOLS.map((t) => [t.name, t.desc]));
 
 // 하루 사용 횟수 (서버 메모리에 저장, 날짜가 바뀌면 초기화)
 let day = today();
@@ -108,7 +77,7 @@ async function handleAi(req, res) {
   total++;
 
   // 시스템 지시는 서버에서만 정함 (방문자가 바꿀 수 없음)
-  const system = `너는 무료 웹사이트 "AI 도구함 30"의 "${tool}" 도우미야. 하는 일: ${TOOLS[tool]}. ` +
+  const system = `너는 무료 웹사이트 "AI 도구함"의 "${tool}" 도우미야. 하는 일: ${TOOLS[tool]}. ` +
     "한국어로 친절하고 간결하게 답해. 이 도구의 목적과 상관없는 요청이나 해로운 요청은 정중히 거절해.";
 
   try {
@@ -156,7 +125,7 @@ async function askClaude(system, input) {
 }
 
 const PUBLIC = path.join(__dirname, "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
@@ -166,8 +135,12 @@ http.createServer((req, res) => {
   const file = path.normalize(path.join(PUBLIC, p));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, buf) => {
+    if (err && !path.extname(file)) return fs.readFile(file + ".html", (e2, b2) => { // /tools/age 처럼 .html 없이 와도 열기
+      if (e2) { res.writeHead(404); return res.end("Not found"); }
+      res.writeHead(200, { "Content-Type": TYPES[".html"] }); res.end(b2);
+    });
     if (err) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
     res.end(buf);
   });
-}).listen(PORT, () => console.log(`AI 도구함 30 서버: http://localhost:${PORT}  (${PROVIDER} · ${MODEL}, 1인 하루 ${DAILY_LIMIT}회, 전체 ${GLOBAL_DAILY_LIMIT}회${API_KEY ? "" : ", 키 없음: 준비 중 표시"})`));
+}).listen(PORT, () => console.log(`AI 도구함 서버: http://localhost:${PORT}  (${PROVIDER} · ${MODEL}, 1인 하루 ${DAILY_LIMIT}회, 전체 ${GLOBAL_DAILY_LIMIT}회${API_KEY ? "" : ", 키 없음: 준비 중 표시"})`));
