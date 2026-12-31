@@ -1,0 +1,9 @@
+{
+  "name": "ai-dogu-30",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 도구함 30",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

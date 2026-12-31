@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 도구함 30</title>
+<style>
+:root{--bg:#f6f7fb;--card:#ffffff;--text:#16181d;--muted:#5d6470;--line:#e3e6ee;--accent:#4f46e5;--accent2:#0ea5e9;--ad:#fff7e0;--adline:#f0d68a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1117;--card:#181b24;--text:#eef0f5;--muted:#9aa3b2;--line:#2a2f3c;--accent:#8b85ff;--accent2:#38bdf8;--ad:#2a2414;--adline:#5c4a1c}}
+:root[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--text:#eef0f5;--muted:#9aa3b2;--line:#2a2f3c;--accent:#8b85ff;--accent2:#38bdf8;--ad:#2a2414;--adline:#5c4a1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
+</style>
+</head>
+<body>
+<header>
+<div style="max-width:1100px;margin:0 auto;padding:28px 16px 18px">
+<div style="font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.04em">무료 · 회원가입 없음</div>
+<h1 style="margin:6px 0 8px;font-size:30px;line-height:1.25">AI 도구함 30</h1>
+<p style="margin:0;color:var(--muted);font-size:16px">글쓰기, 번역, 요약, 공부, 업무, 생활까지. 들어오신 분 누구나 30가지 AI 도구를 바로 써 볼 수 있어요.</p>
+<div style="margin-top:16px;padding:14px;border:1px dashed var(--adline);background:var(--ad);border-radius:12px;text-align:center;color:var(--muted);font-size:13px">광고 자리 (상단 배너 728×90 / 모바일 320×100)</div>
+</div>
+</header>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.filters button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:var(--text);font:inherit;transition:transform .12s,border-color .12s}
+.tool:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tool .cat{font-size:12px;color:var(--accent2);font-weight:700}
+.tool h3{margin:4px 0 4px;font-size:17px}
+.tool p{margin:0;color:var(--muted);font-size:14px}
+.adrow{grid-column:1/-1;padding:16px;border:1px dashed var(--adline);background:var(--ad);border-radius:12px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+<main class="wrap">
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid">
+<!-- 스크립트가 없어도 보이도록 기본 목록 -->
+<div class="tool"><div class="cat">글쓰기</div><h3>블로그 글 쓰기</h3><p>주제만 넣으면 블로그 글 한 편</p></div>
+<div class="tool"><div class="cat">번역</div><h3>번역기</h3><p>자연스러운 한국어↔외국어 번역</p></div>
+<div class="tool"><div class="cat">요약</div><h3>긴 글 요약</h3><p>기사·보고서를 세 줄로</p></div>
+<div class="tool"><div class="cat">업무</div><h3>이메일 작성</h3><p>상황만 말하면 정중한 메일</p></div>
+</div>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px 24px}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 4px;font-size:22px}
+.sheet textarea{width:100%;min-height:120px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:12px;font:inherit;resize:vertical}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;background:var(--accent);color:#fff;padding:11px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.out{white-space:pre-wrap;margin-top:14px;padding:14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);min-height:60px;font-size:15px}
+.small{font-size:13px;color:var(--muted)}
+</style>
+<div class="modal" id="modal">
+<div class="sheet">
+<div class="small" id="mCat"></div>
+<h2 id="mTitle"></h2>
+<p class="small" id="mDesc" style="margin:0 0 12px"></p>
+<textarea id="mInput"></textarea>
+<div class="btns"><button class="btn" id="run">AI 실행</button><button class="btn ghost" id="close">닫기</button></div>
+<div class="out" id="mOut">결과가 여기에 나와요.</div>
+<p class="small" style="margin:8px 0 0">이름, 전화번호, 주소 같은 개인정보는 넣지 마세요. 입력한 내용은 AI 회사가 서비스 개선에 쓸 수 있어요.</p>
+<div style="margin-top:12px;padding:12px;border:1px dashed var(--adline);background:var(--ad);border-radius:10px;text-align:center" class="small">광고 자리 (결과 아래 300×250)</div>
+</div>
+</div>
+
+<style>
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:28px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.box h2{margin:0 0 10px;font-size:19px}
+.num{font-size:26px;font-weight:800;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700}
+.ph{background:var(--ad);padding:0 4px;border-radius:4px}
+</style>
+<section class="wrap">
+<div class="info">
+<div class="box">
+<h2>방문자 기준 수익 예상</h2>
+<table>
+<tr><td>방문자 (1분에 2명)</td><td>하루 2,880명</td></tr>
+<tr><td>한 달 방문자</td><td>약 86,400명</td></tr>
+<tr><td>한 명당 페이지 3장 가정</td><td>월 약 26만 PV</td></tr>
+<tr><td>1,000PV당 광고 수익 <span class="ph">가정: 1,000~3,000원</span></td><td>월 약 26만~78만원</td></tr>
+</table>
+<p class="small" style="margin:10px 0 0">어림값이에요. 실제 수익은 광고 회사, 주제, 방문자 나라, 클릭률에 따라 크게 달라요.</p>
+</div>
+<div class="box">
+<h2>AI 사용 비용도 같이 봐야 해요</h2>
+<p class="num">월 약 26만 회</p>
+<p class="small" style="margin:4px 0 8px">방문자 한 명이 도구를 3번 쓴다고 하면 이 정도 AI 호출이 생겨요.</p>
+<p class="small" style="margin:0">AI 사용료가 광고 수익보다 커지지 않도록 하루 사용 횟수 제한(예: 1명당 하루 10회)과 값싼 모델을 쓰는 게 좋아요.</p>
+</div>
+<div class="box">
+<h2>실제로 열려면</h2>
+<p class="small" style="margin:0">1. 도메인과 호스팅(예: Vercel)<br>2. AI API 키는 서버 쪽에만 두기<br>3. 광고 승인(애드센스 등) 받기<br>4. 개인정보처리방침·이용약관 페이지 만들기</p>
+</div>
+</div>
+<div style="padding:16px;border:1px dashed var(--adline);background:var(--ad);border-radius:12px;text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px">광고 자리 (하단 배너)</div>
+<p class="small" style="text-align:center;padding-bottom:30px">AI 도구함 30 · 개인정보처리방침 · 이용약관 · 문의</p>
+</section>
+
+<script>
+// ▼ 실제 서비스 때 여기에 내 서버 주소를 넣으면 진짜 AI 답이 나와요 (예: "/api/ai")
+const AI_ENDPOINT = "/api/ai";
+const TOOLS = [
+["글쓰기","블로그 글 쓰기","주제만 넣으면 블로그 글 한 편","글 주제와 원하는 분위기를 적어 주세요"],
+["글쓰기","SNS 문구","인스타·스레드용 짧은 글과 해시태그","무엇을 홍보하거나 알리고 싶나요?"],
+["글쓰기","상품 설명","쇼핑몰 상세페이지 문구","상품 이름과 특징을 적어 주세요"],
+["글쓰기","유튜브 대본","영상 대본과 제목 아이디어","영상 주제와 길이를 적어 주세요"],
+["글쓰기","맞춤법·문장 다듬기","어색한 문장을 자연스럽게","다듬을 글을 붙여 넣어 주세요"],
+["글쓰기","시·노랫말 짓기","원하는 느낌의 짧은 창작","주제와 느낌을 적어 주세요"],
+["번역","번역기","자연스러운 한국어↔외국어 번역","번역할 글과 언어를 적어 주세요"],
+["번역","외국어 메일","해외 거래처용 메일","하고 싶은 말을 한국어로 적어 주세요"],
+["요약","긴 글 요약","기사·보고서를 세 줄로","요약할 글을 붙여 넣어 주세요"],
+["요약","회의록 정리","결정 사항과 할 일 뽑기","회의 내용을 붙여 넣어 주세요"],
+["요약","핵심 키워드","글에서 중요한 단어 뽑기","글을 붙여 넣어 주세요"],
+["업무","이메일 작성","상황만 말하면 정중한 메일","누구에게 무슨 내용인가요?"],
+["업무","보고서 뼈대","목차와 항목 잡기","보고서 주제를 적어 주세요"],
+["업무","엑셀 수식 도우미","하고 싶은 계산을 수식으로","무엇을 계산하고 싶나요?"],
+["업무","자기소개서","지원 회사에 맞춘 자소서","회사, 직무, 내 경험을 적어 주세요"],
+["업무","면접 질문 연습","예상 질문과 답변 예시","지원 직무를 적어 주세요"],
+["업무","사업 아이디어","주제별 사업 아이디어","관심 분야와 예산을 적어 주세요"],
+["공부","개념 쉽게 설명","어려운 내용을 초등학생 눈높이로","궁금한 개념을 적어 주세요"],
+["공부","퀴즈 만들기","공부한 내용으로 문제 출제","공부한 내용을 붙여 넣어 주세요"],
+["공부","영어 회화 연습","상황별 영어 대화","연습하고 싶은 상황을 적어 주세요"],
+["공부","수학 풀이","풀이 과정을 단계별로","문제를 적어 주세요"],
+["개발","코드 설명","코드가 하는 일을 한국어로","코드를 붙여 넣어 주세요"],
+["개발","코드 만들기","원하는 기능의 코드","만들고 싶은 기능을 적어 주세요"],
+["개발","오류 해결","에러 메시지 원인과 해결법","에러 메시지를 붙여 넣어 주세요"],
+["생활","오늘 뭐 먹지","냉장고 재료로 요리 추천","가진 재료를 적어 주세요"],
+["생활","여행 일정","도시별 하루 일정 짜기","여행지와 날짜를 적어 주세요"],
+["생활","선물 추천","받을 사람에 맞는 선물","누구에게, 예산은 얼마인가요?"],
+["생활","운동 루틴","내 수준에 맞는 운동 계획","운동 목표와 시간을 적어 주세요"],
+["재미","이름·닉네임 짓기","가게·게임·반려동물 이름","무엇의 이름인가요?"],
+["재미","오늘의 운세 이야기","재미로 보는 하루 이야기","생일이나 기분을 적어 주세요"]
+];
+const cats=["전체",...new Set(TOOLS.map(t=>t[0]))];
+const grid=document.getElementById("grid"),filters=document.getElementById("filters");
+let cur=null;
+function render(c){
+ grid.innerHTML="";
+ TOOLS.filter(t=>c==="전체"||t[0]===c).forEach((t,i)=>{
+  if(i>0&&i%8===0){const a=document.createElement("div");a.className="adrow";a.textContent="광고 자리 (목록 중간 배너)";grid.appendChild(a);}
+  const b=document.createElement("button");b.className="tool";
+  b.innerHTML=`<div class="cat">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p>`;
+  b.onclick=()=>openTool(t);grid.appendChild(b);
+ });
+}
+cats.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c;if(!i)b.className="on";
+ b.onclick=()=>{[...filters.children].forEach(x=>x.className="");b.className="on";render(c);};filters.appendChild(b);});
+render("전체");
+const m=document.getElementById("modal");
+function openTool(t){cur=t;mCat.textContent=t[0];mTitle.textContent=t[1];mDesc.textContent=t[2];mInput.value="";mInput.placeholder=t[3];mOut.textContent="결과가 여기에 나와요.";m.classList.add("open");}
+close.onclick=()=>m.classList.remove("open");
+m.onclick=e=>{if(e.target===m)m.classList.remove("open");};
+run.onclick=async()=>{
+ const q=mInput.value.trim();if(!q){mOut.textContent="내용을 먼저 적어 주세요.";return;}
+ if(!AI_ENDPOINT){mOut.textContent="(미리보기) 아직 AI 서버가 연결되지 않았어요.";return;}
+ run.disabled=true;mOut.textContent="AI가 답을 쓰는 중이에요…";
+ try{const r=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tool:cur[1],input:q})});
+  const d=await r.json();mOut.textContent=(d.text||"답을 받지 못했어요.")+(typeof d.left==="number"&&r.ok?`\n\n(오늘 남은 사용 횟수: ${d.left}번)`:"");}
+ catch(e){mOut.textContent="잠시 후 다시 시도해 주세요.";}
+ run.disabled=false;
+};
+</script>
+</body>
+</html>
