@@ -41,3 +41,7 @@ API 키는 절대 index.html에 넣지 마세요.
 - 고친 뒤 `node build.js`를 실행하면 `public/index.html`, `public/tools/*.html`, `sitemap.xml`이 새로 만들어져요.
 - 계산기(생활·돈·글자·재미)는 AI를 쓰지 않고 브라우저에서 계산해요(`public/app.js`). AI 도구만 하루 사용 횟수 제한이 있어요.
 - 도메인을 연결하면 `SITE_URL=https://내주소 node build.js`로 사이트맵 주소를 바꿔 주세요.
+
+## 광고 켜기 (애드센스 승인 후)
+- 기본은 광고가 꺼져 있고, 페이지에 광고 코드가 전혀 들어가지 않아요.
+- 승인 후 `SHOW_ADS=true ADSENSE_CLIENT=ca-pub-내번호 node build.js`로 다시 빌드해서 올리면 광고가 켜져요. (설정 위치: build.js 위쪽 `SHOW_ADS`)

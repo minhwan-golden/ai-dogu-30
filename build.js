@@ -19,7 +19,7 @@ const head = (title, desc, depth) => `<!DOCTYPE html>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="stylesheet" href="${depth}style.css">
-</head>
+${adHead}</head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="${depth}"><b>AI</b>${NAME}</a><nav class="nav">${NAV.map(([id, n]) => `<a href="${depth}#${id}">${n}</a>`).join("")}</nav></div></header>
 `;
@@ -28,7 +28,13 @@ const foot = (depth) => `<footer><div class="wrap"><a href="${depth}">${NAME} �
 </body>
 </html>
 `;
-const ad = (label) => `<div class="ad">광고 자리 (${label})</div>`;
+// 광고 켜기: 애드센스 승인 후 SHOW_ADS=true, ADSENSE_CLIENT=ca-pub-... 로 다시 빌드하세요.
+// 끈 상태(기본)에서는 광고 코드가 HTML에 한 글자도 들어가지 않아요.
+const SHOW_ADS = process.env.SHOW_ADS === "true";
+const ADSENSE_CLIENT = process.env.ADSENSE_CLIENT || "";
+const ADS_ON = SHOW_ADS && /^ca-pub-\d+$/.test(ADSENSE_CLIENT);
+const adHead = ADS_ON ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n` : "";
+const ad = () => ADS_ON ? `<ins class="adsbygoogle" style="display:block;margin:18px 0" data-ad-client="${ADSENSE_CLIENT}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>` : "";
 
 function toolPage(t) {
   const isAi = t.kind === "ai";
@@ -40,7 +46,7 @@ function toolPage(t) {
 <h1>${esc(t.name)}</h1>
 <p class="lead">${esc(t.desc)}</p>
 <div class="card" id="tool" data-slug="${t.slug}" data-kind="${t.kind}" data-name="${esc(t.name)}"${t.ph ? ` data-ph="${esc(t.ph)}"` : ""}><noscript>이 도구를 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</noscript></div>
-${ad("도구 아래 배너")}
+${ad()}
 <section class="sec"><h2>어떤 상황에서 쓰나요?</h2><p>${esc(t.when)}</p></section>
 `;
   if (isAi) {
@@ -61,7 +67,7 @@ ${ex.length ? `<section class="sec"><h2>예시로 보기</h2><div class="card" s
   }
   body += `<section class="sec"><h2>사용 순서</h2><ol>${t.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></section>
 ${t.tips && t.tips.length ? `<section class="sec"><h2>사용 전 알아 두세요</h2><ul>${t.tips.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></section>` : ""}
-${ad("본문 아래 배너")}
+${ad()}
 ${related.length ? `<section class="sec"><h2>함께 쓰기 좋은 도구</h2><div class="grid">${related.map(card("../")).join("")}</div></section>` : ""}
 </main>
 ` + foot("../");
@@ -77,15 +83,14 @@ function indexPage() {
 <section style="padding:26px 0 6px"><div class="small" style="font-weight:700;color:var(--accent)">무료 · 회원가입 없음</div>
 <h1 style="font-size:30px">생활 계산기와 AI 도구 ${TOOLS.length}가지</h1>
 <p class="lead">계산기 ${calcN}가지는 AI 없이 브라우저에서 바로 계산되고, 글쓰기·번역·요약 같은 AI 도구 ${aiN}가지는 하루 정해진 횟수만큼 무료로 쓸 수 있어요. 도구마다 쓰는 방법과 예시가 함께 있어요.</p></section>
-${ad("상단 배너 728×90 / 모바일 320×100")}
-<div class="chips">${CATS.map((c) => `<a href="#${c.id}">${c.name}</a>`).join("")}</div>
+${ad()}<div class="chips">${CATS.map((c) => `<a href="#${c.id}">${c.name}</a>`).join("")}</div>
 `;
   CATS.forEach((c, i) => {
     const list = TOOLS.filter((t) => t.cat === c.id);
     h += `<section class="sec" id="${c.id}"><h2>${c.name}</h2><div class="grid">${list.map(card("")).join("")}</div></section>\n`;
-    if (i === 3) h += ad("목록 중간 배너");
+    if (i === 3) h += ad();
   });
-  h += ad("하단 배너") + `</main>\n` + foot("");
+  h += ad() + `</main>\n` + foot("");
   return h;
 }
 
