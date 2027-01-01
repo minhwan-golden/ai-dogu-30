@@ -25,3 +25,8 @@ new_sqlite_classes = ["Counter"]
 
 [observability]
 enabled = true
+
+# 서버를 미국(구글 클라우드 us-central1 근처)에서 돌리기
+# 이유: 가까운 홍콩 서버에서 Gemini를 부르면 구글이 지역 제한으로 거절함(400 오류)
+[placement]
+region = "gcp:us-central1"
