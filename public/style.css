@@ -81,3 +81,6 @@ img,video{max-width:100%;height:auto}
 @media (max-width:380px){.grid{grid-template-columns:1fr}}
 .doc h2{font-size:19px;margin:26px 0 8px}
 .doc p,.doc li{line-height:1.75}
+th,td{word-break:keep-all;overflow-wrap:anywhere}
+td:first-child b{white-space:nowrap}
+.card>label:first-child{margin-top:0}
