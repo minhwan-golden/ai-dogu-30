@@ -161,3 +161,27 @@ footer .sis a{margin-right:12px}
  .side-sis b{display:block;font-size:14px}
  .side-sis span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 }
+
+/* 휴대폰 다듬기: 카드는 아이콘 왼쪽 한 줄 목록형, 표는 옆으로 밀지 않고 줄바꿈, 누르기 쉬운 간격 (PC 모양은 그대로) */
+@media (max-width:640px){
+ .nav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+ .nav a{padding:8px 0}
+ .catnav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .catnav a{padding:9px 14px}
+ .grid{grid-template-columns:1fr;gap:10px}
+ .tool{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:start;padding:13px 34px 13px 13px;border-radius:16px}
+ .tool .ico{grid-row:1 / span 3;margin:0;width:44px;height:44px;font-size:22px;border-radius:13px}
+ .tool .tag{grid-column:2;justify-self:start}
+ .tool h3{grid-column:2;margin:5px 0 2px;font-size:15.5px}
+ .tool p{grid-column:2;font-size:13px;line-height:1.5}
+ .tool .go{right:13px;top:50%;bottom:auto;transform:translateY(-50%)}
+ .tool:hover{transform:none}
+ .tool:hover .go{transform:translate(3px,-50%)}
+ .sis-card{padding-bottom:13px}
+ .card table{min-width:0}
+ th,td{padding:8px 7px}
+ .find input{padding:13px 16px;font-size:16px}
+ footer{line-height:2.1}
+ footer a{display:inline-block;padding:2px 0}
+ footer .sis{display:block}
+}

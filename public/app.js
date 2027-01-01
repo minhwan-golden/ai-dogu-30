@@ -155,3 +155,6 @@ document.querySelectorAll(".mail").forEach(function (el) {
   });
   f.addEventListener("keydown", function (e) { if (e.key === "Enter") { var first = document.querySelector("section.cat a.tool:not([hidden])"); if (first && f.value.trim()) first.focus(); } });
 })();
+
+// 폰에서는 검색창 안내 글을 짧게
+(function(){var f=document.getElementById("find");if(f&&window.matchMedia&&matchMedia("(max-width:640px)").matches)f.placeholder="도구 검색 (예: 이자, 번역)";})();
