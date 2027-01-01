@@ -105,8 +105,8 @@ const MAIL_USER = "ymh123547", MAIL_HOST = "gmail.com";
 const mailTag = `<span class="mail" data-u="${MAIL_USER}" data-h="${MAIL_HOST}">${MAIL_USER} [at] ${MAIL_HOST.replace(".", " [dot] ")}</span>`;
 const UPDATED = "2027년 1월 1일";
 const infoPage = (slug, title, desc, html) => {
-  fs.writeFileSync(path.join(OUT, slug + ".html"), head(`${title} | ${NAME}`, desc, "", "/" + slug) +
-    `<main class="wrap doc"><div class="crumb"><a href="./">홈</a> / ${title}</div><h1>${title}</h1>\n${html}\n</main>\n` + foot(""));
+  fs.writeFileSync(path.join(OUT, slug + ".html"), head(`${title} | ${NAME}`, desc, "./", "/" + slug) +
+    `<main class="wrap doc"><div class="crumb"><a href="./">홈</a> / ${title}</div><h1>${title}</h1>\n${html}\n</main>\n` + foot("./"));
 };
 infoPage("privacy", "개인정보처리방침", `${NAME}가 어떤 정보를 어떻게 다루는지 안내해요.`, `
 <p class="small">시행일: ${UPDATED}</p>
