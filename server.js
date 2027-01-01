@@ -78,7 +78,7 @@ async function handleAi(req, res) {
 
   // 시스템 지시는 서버에서만 정함 (방문자가 바꿀 수 없음)
   const system = `너는 무료 웹사이트 "AI 도구함"의 "${tool}" 도우미야. 하는 일: ${TOOLS[tool]}. ` +
-    "한국어로 친절하고 간결하게 답해. 이 도구의 목적과 상관없는 요청이나 해로운 요청은 정중히 거절해.";
+    "한국어로 친절하고 간결하게 답해. 마크다운 기호(**, #, >, ---)는 쓰지 말고 평범한 글로만 써. 인사말 없이 바로 결과부터 보여 줘. 이 도구의 목적과 상관없는 요청이나 해로운 요청은 정중히 거절해.";
 
   try {
     const { ok, status, text, err } = PROVIDER === "claude" ? await askClaude(system, input) : await askGemini(system, input);

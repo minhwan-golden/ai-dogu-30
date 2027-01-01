@@ -76,7 +76,7 @@ async function handleAi(req, env) {
   if (!t.ok) return json(429, { text: t.why === "ip" ? `오늘은 ${perLimit}번을 다 쓰셨어요. 내일 다시 이용해 주세요.` : "오늘 사이트 전체 사용량이 다 찼어요. 내일 다시 이용해 주세요.", left: 0 });
 
   const system = `너는 무료 웹사이트 "AI 도구함"의 "${tool}" 도우미야. 하는 일: ${TOOLS[tool]}. ` +
-    "한국어로 친절하고 간결하게 답해. 이 도구의 목적과 상관없는 요청이나 해로운 요청은 정중히 거절해.";
+    "한국어로 친절하고 간결하게 답해. 마크다운 기호(**, #, >, ---)는 쓰지 말고 평범한 글로만 써. 인사말 없이 바로 결과부터 보여 줘. 이 도구의 목적과 상관없는 요청이나 해로운 요청은 정중히 거절해.";
   try {
     const r = PROVIDER === "claude" ? await askClaude(API_KEY, MODEL, MAX_TOKENS, system, input) : await askGemini(API_KEY, MODEL, MAX_TOKENS, system, input);
     if (!r.ok) {

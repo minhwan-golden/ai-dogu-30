@@ -114,7 +114,7 @@
     const q = $("q").value.trim(); if (!q) return ($("out").textContent = "내용을 먼저 적어 주세요.");
     $("go").disabled = true; $("out").textContent = "AI가 답을 쓰는 중이에요…";
     try { const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: name, input: q }) });
-      const d = await r.json(); $("out").textContent = (d.text || "답을 받지 못했어요.") + (typeof d.left === "number" && r.ok ? `\n\n(오늘 남은 사용 횟수: ${d.left}번)` : ""); }
+      const d = await r.json(); $("out").textContent = (d.text ? d.text.replace(/\*\*|__|^#{1,6}\s*|^>\s?|^-{3,}\s*$/gm, "") : "답을 받지 못했어요.") + (typeof d.left === "number" && r.ok ? `\n\n(오늘 남은 사용 횟수: ${d.left}번)` : ""); }
     catch (e) { $("out").textContent = "잠시 후 다시 시도해 주세요."; }
     $("go").disabled = false;
   };
