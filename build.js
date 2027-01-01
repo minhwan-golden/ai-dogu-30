@@ -75,23 +75,39 @@ ${related.length ? `<section class="sec"><h2>함께 쓰기 좋은 도구</h2><di
   return body;
 }
 
-const card = (depth) => (t) => `<a class="tool" href="${depth}tools/${t.slug}"><span class="badge">${t.kind === "ai" ? "AI" : "바로 계산"}</span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></a>`;
+const card = (depth) => (t) => `<a class="tool" href="${depth}tools/${t.slug}"><span class="tag${t.kind === "ai" ? " ai" : ""}">${t.kind === "ai" ? "AI" : "바로 계산"}</span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><span class="go" aria-hidden="true">→</span></a>`;
 
+const CAT_INFO = {
+  calc: ["#0ea5e9", "평수, 나이, 날짜처럼 자주 찾는 계산"],
+  money: ["#10b981", "대출 이자, 월급, 할인처럼 돈이 걸린 계산"],
+  text: ["#8b5cf6", "글자 수 세기와 텍스트 정리"],
+  fun: ["#f59e0b", "가볍게 해 보는 재미 도구"],
+  write: ["#6366f1", "블로그, SNS, 상품 설명 초안을 AI가 써 줘요"],
+  lang: ["#06b6d4", "번역하고 긴 글을 짧게 줄여요"],
+  work: ["#3b82f6", "메일, 보고서, 회의록 같은 업무 글"],
+  study: ["#ec4899", "공부 정리와 코드 도움"],
+  life: ["#f97316", "메뉴, 선물, 여행처럼 생활 속 고민"],
+};
 function indexPage() {
   const calcN = TOOLS.filter((t) => t.kind === "calc").length, aiN = TOOLS.length - calcN;
   let h = head(`${NAME} | 무료 생활 계산기와 AI 도구 ${TOOLS.length}가지`, `평수 변환, 만 나이, 대출 이자, 글자 수 세기 같은 생활 계산기 ${calcN}가지와 글쓰기·번역·요약 AI 도구 ${aiN}가지를 회원가입 없이 무료로 써 보세요.`, "", "/");
-  h += `<main class="wrap">
-<section style="padding:26px 0 6px"><div class="small" style="font-weight:700;color:var(--accent)">무료 · 회원가입 없음</div>
-<h1 style="font-size:30px">생활 계산기와 AI 도구 ${TOOLS.length}가지</h1>
-<p class="lead">계산기 ${calcN}가지는 AI 없이 브라우저에서 바로 계산되고, 글쓰기·번역·요약 같은 AI 도구 ${aiN}가지는 하루 정해진 횟수만큼 무료로 쓸 수 있어요. 도구마다 쓰는 방법과 예시가 함께 있어요.</p></section>
-<div class="chips">${CATS.map((c) => `<a href="#${c.id}">${c.name}</a>`).join("")}</div>
+  h += `<main>
+<section class="hero"><div class="wrap">
+<div class="eyebrow">무료 · 회원가입 없음</div>
+<h1>필요한 계산과 글쓰기,<br><span>한곳에서 바로</span></h1>
+<p class="lead">생활 계산기 ${calcN}가지는 AI 없이 바로 계산되고, AI 도구 ${aiN}가지는 글쓰기·번역·요약을 도와줘요. 도구마다 쓰는 방법과 예시가 함께 있어요.</p>
+<div class="stats"><div><b>${calcN}</b><span>생활 계산기</span></div><div><b>${aiN}</b><span>AI 도구</span></div><div><b>0원</b><span>이용 요금</span></div></div>
+</div></section>
+<div class="wrap">
+<nav class="catnav" aria-label="분류">${CATS.map((c) => `<a href="#${c.id}" style="--c:${(CAT_INFO[c.id] || [])[0] || "var(--accent)"}"><i></i>${c.name}<em>${TOOLS.filter((t) => t.cat === c.id).length}</em></a>`).join("")}</nav>
 `;
   CATS.forEach((c, i) => {
     const list = TOOLS.filter((t) => t.cat === c.id);
-    h += `<section class="sec" id="${c.id}"><h2>${c.name}</h2><div class="grid">${list.map(card("")).join("")}</div></section>\n`;
+    const [color, note] = CAT_INFO[c.id] || ["var(--accent)", ""];
+    h += `<section class="sec cat" id="${c.id}" style="--c:${color}"><div class="cathead"><h2>${c.name}</h2><span>${list.length}개</span>${note ? `<p>${note}</p>` : ""}</div><div class="grid">${list.map(card("")).join("")}</div></section>\n`;
     if (i === 0 || i === 4) h += ad();
   });
-  h += ad() + `</main>\n` + foot("");
+  h += `</div></main>\n` + foot("");
   return h;
 }
 
