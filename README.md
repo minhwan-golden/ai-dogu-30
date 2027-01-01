@@ -45,3 +45,15 @@ API 키는 절대 index.html에 넣지 마세요.
 ## 광고 켜기 (애드센스 승인 후)
 - 기본은 광고가 꺼져 있고, 페이지에 광고 코드가 전혀 들어가지 않아요.
 - 승인 후 `SHOW_ADS=true ADSENSE_CLIENT=ca-pub-내번호 node build.js`로 다시 빌드해서 올리면 광고가 켜져요. (설정 위치: build.js 위쪽 `SHOW_ADS`)
+
+## Cloudflare Workers로 올리기 (잠들지 않는 무료 서버)
+- 설정 파일: `wrangler.toml`, 서버 코드: `worker/index.js` (Render용 `server.js`와 하는 일이 같아요).
+- 하루 사용 횟수는 Durable Object(무료)에 저장해요.
+- Cloudflare 대시보드 > Workers & Pages > Create > Import a repository에서 이 GitHub 저장소를 고르면 자동으로 배포돼요.
+- Settings > Variables and Secrets에 `GEMINI_API_KEY`를 Secret으로 넣어 주세요.
+- 도구 내용을 고치면 `node build.js`로 페이지와 `worker/tools.json`을 다시 만든 뒤 올려 주세요.
+
+## 광고 자리
+- 도구 페이지: "어떤 상황에서 쓰나요?" 아래와 "사용 전 알아 두세요" 아래. 도구 버튼과 결과 칸 바로 옆에는 두지 않아요(잘못 누르기 방지).
+- 메인: 첫 분류 목록 아래와 다섯째 분류 목록 아래.
+- `SHOW_ADS=true ADSENSE_CLIENT=ca-pub-번호 node build.js`로 켜면 `public/ads.txt`도 함께 만들어져요.

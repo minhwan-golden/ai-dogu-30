@@ -1,0 +1,27 @@
+# Cloudflare Workers 설정 (AI 도구함)
+name = "ai-dogu"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+[vars]
+PROVIDER = "gemini"
+DAILY_LIMIT = "10"
+GLOBAL_DAILY_LIMIT = "1000"
+MAX_TOKENS = "800"
+
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
+
+[observability]
+enabled = true

@@ -23,7 +23,6 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
 input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit}
 textarea{min-height:130px;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:560px){.row{grid-template-columns:1fr}}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .btn{border:0;background:var(--accent);color:#fff;padding:11px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
@@ -49,3 +48,34 @@ ol,ul{padding-left:22px;margin:6px 0}
 .kw{display:inline-block;margin:3px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.15);cursor:pointer}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 34px;font-size:13px;color:var(--muted)}
 footer a{color:var(--muted);margin-right:12px}
+.adslot{margin:24px 0;min-height:100px;clear:both}
+html{-webkit-text-size-adjust:100%}
+img,video{max-width:100%;height:auto}
+.card table{min-width:460px}
+/* 휴대폰 화면 (폭 640px 이하) */
+@media (max-width:640px){
+ .wrap{padding:0 14px}
+ .top .wrap{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 14px 0}
+ .nav{flex-wrap:nowrap;overflow-x:auto;width:100%;gap:16px;padding-bottom:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav a{white-space:nowrap;padding:4px 0}
+ h1{font-size:23px}
+ main h1[style]{font-size:24px!important}
+ .sec h2{font-size:19px;margin:24px 0 8px}
+ .card{padding:14px;border-radius:12px}
+ .row{grid-template-columns:1fr}
+ input,select,textarea{font-size:16px}
+ .btns .btn{flex:1 1 auto;min-height:46px}
+ .out .big{font-size:22px;word-break:keep-all;overflow-wrap:anywhere}
+ .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+ .chips::-webkit-scrollbar{display:none}
+ .chips a{white-space:nowrap}
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .tool{padding:12px}
+ .tool h3{font-size:15px}
+ .tool p{font-size:13px}
+ table{font-size:13px}
+ th,td{padding:8px}
+ .adslot{margin:20px 0}
+}
+@media (max-width:380px){.grid{grid-template-columns:1fr}}
