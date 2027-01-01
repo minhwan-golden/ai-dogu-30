@@ -9,7 +9,7 @@ const NAME = "AI 도구함";
 const OUT = path.join(__dirname, "public");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const catName = (id) => CATS.find((c) => c.id === id).name;
-const NAV = [["calc", "생활 계산기"], ["money", "돈 계산"], ["text", "글자·텍스트"], ["write", "AI 글쓰기"], ["work", "AI 업무"]];
+const NAV = CATS.map((c) => [c.id, c.name]); // 분류 9개 모두 메뉴에
 
 const head = (title, desc, depth, url) => `<!DOCTYPE html>
 <html lang="ko">
@@ -75,7 +75,7 @@ ${related.length ? `<section class="sec"><h2>함께 쓰기 좋은 도구</h2><di
   return body;
 }
 
-const card = (depth) => (t) => `<a class="tool" href="${depth}tools/${t.slug}"><span class="tag${t.kind === "ai" ? " ai" : ""}">${t.kind === "ai" ? "AI" : "바로 계산"}</span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><span class="go" aria-hidden="true">→</span></a>`;
+const card = (depth) => (t) => `<a class="tool" data-k="${esc(catName(t.cat))}" href="${depth}tools/${t.slug}"><span class="tag${t.kind === "ai" ? " ai" : ""}">${t.kind === "ai" ? "AI" : "바로 계산"}</span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><span class="go" aria-hidden="true">→</span></a>`;
 
 const CAT_INFO = {
   calc: ["#0ea5e9", "평수, 나이, 날짜처럼 자주 찾는 계산"],
@@ -96,6 +96,8 @@ function indexPage() {
 <div class="eyebrow">무료 · 회원가입 없음</div>
 <h1>필요한 계산과 글쓰기,<br><span>한곳에서 바로</span></h1>
 <p class="lead">생활 계산기 ${calcN}가지는 AI 없이 바로 계산되고, AI 도구 ${aiN}가지는 글쓰기·번역·요약을 도와줘요. 도구마다 쓰는 방법과 예시가 함께 있어요.</p>
+<div class="find"><input id="find" type="search" placeholder="어떤 도구를 찾으세요? 예) 이자, 맞춤법, 번역" aria-label="도구 검색" autocomplete="off"></div>
+<p class="small find-none" id="find-none" hidden>찾는 도구가 없어요. 다른 낱말로 찾아 보세요.</p>
 <div class="stats"><div><b>${calcN}</b><span>생활 계산기</span></div><div><b>${aiN}</b><span>AI 도구</span></div><div><b>0원</b><span>이용 요금</span></div></div>
 </div></section>
 <div class="wrap">

@@ -131,6 +131,7 @@ http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/api/ai" && req.method === "POST") return handleAi(req, res);
   if (url.pathname === "/api/health") return send(res, 200, { ok: true, day, total });
+  if (url.pathname === "/api/left") { resetIfNewDay(); return send(res, 200, { left: Math.max(0, DAILY_LIMIT - (perIp.get(clientIp(req)) || 0)) }); }
   let p = url.pathname === "/" ? "/index.html" : url.pathname;
   const file = path.normalize(path.join(PUBLIC, p));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }

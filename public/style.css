@@ -131,3 +131,12 @@ td:first-child b{white-space:nowrap}
  .cathead h2{font-size:19px}
  .tool{padding:12px 12px 30px}
 }
+
+/* 검색, 금액 안내, 남은 횟수 */
+.find{max-width:520px;margin:22px auto 0}
+.find input{width:100%;font-size:16px;padding:14px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 10%,transparent)}
+.find input:focus{outline:none;border-color:var(--accent)}
+.find-none{text-align:center;margin:12px 0 0}
+[hidden]{display:none!important}
+.hint{display:block;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
+.left{align-self:center;font-size:13px;font-weight:700;color:var(--muted)}

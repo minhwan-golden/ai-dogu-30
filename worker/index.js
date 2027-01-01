@@ -33,6 +33,7 @@ export class Counter {
       if (used > 0) { c.ips[ip] = used - 1; c.total = Math.max(0, c.total - 1); await this.storage.put("c", c); }
       return Response.json({ ok: true });
     }
+    if (op === "left") return Response.json({ ok: true, left: Math.max(0, perLimit - used) });
     return Response.json({ ok: true, day: c.day, total: c.total });
   }
 }
@@ -42,6 +43,10 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === "/api/ai" && req.method === "POST") return handleAi(req, env);
     if (url.pathname === "/api/health") return counter(env, { op: "peek" }).then((r) => json(200, { ok: true, day: r.day, total: r.total }));
+    if (url.pathname === "/api/left") {
+      const ip = req.headers.get("cf-connecting-ip") || "unknown";
+      return counter(env, { op: "left", ip, perLimit: parseInt(env.DAILY_LIMIT || "10", 10) }).then((r) => json(200, { left: r.left }));
+    }
     return env.ASSETS.fetch(req); // 나머지는 public/ 파일
   },
 };

@@ -97,27 +97,41 @@
         show(`당첨<span class="big">${names.slice(0, n).map(esc).join(", ")}</span>전체 순서: ${names.map(esc).join(" → ")}`); } },
   };
 
+  // 원 단위 칸 밑에 "1,000만 원"처럼 읽기 쉬운 금액을 보여 줌
+  const korWon = (n) => { n = Math.floor(Math.abs(n)); if (!n) return "0원"; const jo = Math.floor(n / 1e12), eok = Math.floor(n % 1e12 / 1e8), man = Math.floor(n % 1e8 / 1e4), rest = n % 1e4;
+    return [jo && jo.toLocaleString("ko-KR") + "조", eok && eok.toLocaleString("ko-KR") + "억", man && man.toLocaleString("ko-KR") + "만", rest && rest.toLocaleString("ko-KR")].filter(Boolean).join(" ") + "원"; };
+  const moneyHints = () => box.querySelectorAll("label").forEach((lb) => {
+    if (!/\(원\)/.test(lb.textContent)) return; const inp = document.getElementById(lb.htmlFor); if (!inp || inp.dataset.hint) return;
+    inp.dataset.hint = "1"; const h = document.createElement("span"); h.className = "hint"; inp.insertAdjacentElement("afterend", h);
+    const upd = () => { const v = parseFloat(String(inp.value).replace(/,/g, "")); h.textContent = isNaN(v) ? "" : (v < 0 ? "-" : "") + korWon(v); };
+    inp.addEventListener("input", upd); upd(); });
+
   if (kind === "calc") {
     const u = UI[slug]; if (!u) return;
-    box.innerHTML = u.html; if (u.init) u.init.call(u);
-    const wire = () => { if ($("go")) $("go").onclick = () => u.run.call(u); if ($("reset")) $("reset").onclick = () => { box.innerHTML = u.html; if (u.init) u.init.call(u); wire(); }; };
+    box.innerHTML = u.html; if (u.init) u.init.call(u); moneyHints();
+    const wire = () => { if ($("go")) $("go").onclick = () => u.run.call(u); if ($("reset")) $("reset").onclick = () => { box.innerHTML = u.html; if (u.init) u.init.call(u); moneyHints(); wire(); }; };
     wire();
     return;
   }
 
   // AI 도구
   const ph = box.dataset.ph || "";
-  box.innerHTML = `<label for="q">무엇을 도와드릴까요?</label><textarea id="q" placeholder="${esc(ph)}"></textarea><div class="btns"><button class="btn" id="go">AI 실행</button></div><div class="out" id="out">결과가 여기에 나와요.</div><p class="small" style="margin:8px 0 0">AI가 답하는 도구라 한 사람당 하루 사용 횟수가 정해져 있어요. 이름, 전화번호, 주소 같은 개인정보는 넣지 마세요. 입력한 내용은 AI 회사가 서비스 개선에 쓸 수 있어요.</p>`;
+  box.innerHTML = `<label for="q">무엇을 도와드릴까요?</label><textarea id="q" placeholder="${esc(ph)}"></textarea><div class="btns"><button class="btn" id="go">AI 실행</button><span class="left" id="left"></span></div><div class="out" id="out">결과가 여기에 나와요.</div><div class="btns" id="copyrow" hidden><button class="btn ghost" id="copy">답 복사하기</button></div><p class="small" style="margin:8px 0 0">AI가 답하는 도구라 한 사람당 하루 사용 횟수가 정해져 있어요. 이름, 전화번호, 주소 같은 개인정보는 넣지 마세요. 입력한 내용은 AI 회사가 서비스 개선에 쓸 수 있어요.</p>`;
   const useBtn = document.getElementById("use-example");
   if (useBtn) useBtn.onclick = () => { $("q").value = useBtn.dataset.text; $("q").focus(); window.scrollTo({ top: box.getBoundingClientRect().top + scrollY - 80, behavior: "smooth" }); };
+  const setLeft = (n) => { if (typeof n === "number") $("left").textContent = n > 0 ? `오늘 ${n}번 남음` : "오늘은 다 썼어요"; };
+  fetch("/api/left").then((r) => r.ok ? r.json() : null).then((d) => d && setLeft(d.left)).catch(() => {});
   $("go").onclick = async () => {
     const q = $("q").value.trim(); if (!q) return ($("out").textContent = "내용을 먼저 적어 주세요.");
-    $("go").disabled = true; $("out").textContent = "AI가 답을 쓰는 중이에요…";
+    $("go").disabled = true; $("copyrow").hidden = true; $("out").textContent = "AI가 답을 쓰는 중이에요…";
     try { const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: name, input: q }) });
-      const d = await r.json(); $("out").textContent = (d.text ? d.text.replace(/\*\*|__|^#{1,6}\s*|^>\s?|^-{3,}\s*$/gm, "") : "답을 받지 못했어요.") + (typeof d.left === "number" && r.ok ? `\n\n(오늘 남은 사용 횟수: ${d.left}번)` : ""); }
+      const d = await r.json(); $("out").textContent = d.text ? d.text.replace(/\*\*|__|^#{1,6}\s*|^>\s?|^-{3,}\s*$/gm, "").trim() : "답을 받지 못했어요.";
+      setLeft(d.left); if (r.ok && d.text) $("copyrow").hidden = false; }
     catch (e) { $("out").textContent = "잠시 후 다시 시도해 주세요."; }
     $("go").disabled = false;
   };
+  $("copy").onclick = async () => { const t = $("out").textContent; try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+    $("copy").textContent = "복사했어요"; setTimeout(() => ($("copy").textContent = "답 복사하기"), 1500); };
 })();
 // 문의 메일 주소: 조각을 합쳐서 화면에만 보여 줌 (봇이 바로 긁어 가지 않게)
 document.querySelectorAll(".mail").forEach(function (el) {
@@ -126,3 +140,17 @@ document.querySelectorAll(".mail").forEach(function (el) {
   link.href = "mailto:" + a; link.textContent = a;
   el.textContent = ""; el.appendChild(link);
 });
+
+// 홈 검색: 적은 낱말이 들어간 도구만 보여 줌
+(function () {
+  var f = document.getElementById("find"); if (!f) return;
+  var cards = [].slice.call(document.querySelectorAll("a.tool")), secs = [].slice.call(document.querySelectorAll("section.cat"));
+  var none = document.getElementById("find-none");
+  f.addEventListener("input", function () {
+    var q = f.value.trim().toLowerCase().replace(/\s+/g, " "), words = q ? q.split(" ") : [], hit = 0;
+    cards.forEach(function (c) { var t = (c.textContent + " " + (c.dataset.k || "")).toLowerCase(); var ok = words.every(function (w) { return t.indexOf(w) >= 0; }); c.hidden = !ok; if (ok) hit++; });
+    secs.forEach(function (s) { s.hidden = !!q && !s.querySelector("a.tool:not([hidden])"); });
+    none.hidden = !q || hit > 0;
+  });
+  f.addEventListener("keydown", function (e) { if (e.key === "Enter") { var first = document.querySelector("a.tool:not([hidden])"); if (first && f.value.trim()) first.focus(); } });
+})();
