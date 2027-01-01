@@ -22,6 +22,7 @@ const head = (title, desc, depth, url) => `<!DOCTYPE html>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE_URL}${url}">
+<meta name="naver-site-verification" content="f628ec8afc8aa3f59c0128ed0104b28ec6d48fa3" />
 <link rel="stylesheet" href="${depth}style.css">
 ${adHead}</head>
 <body>
