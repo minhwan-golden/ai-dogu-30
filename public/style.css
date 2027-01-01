@@ -150,3 +150,14 @@ td:first-child b{white-space:nowrap}
 footer .sis{display:inline-block;margin-top:6px}
 footer .sis a{margin-right:12px}
 @media (max-width:640px){.tool .ico{width:36px;height:36px;font-size:19px;border-radius:11px}}
+
+/* 옆에 따라 내려오는 자매 사이트 칸: 본문(1000px) 바깥 빈 공간이 충분한 넓은 화면에서만 보임, 광고는 본문 안에 있어서 겹치지 않음 */
+.side-sis{display:none}
+@media (min-width:1480px){
+ .side-sis{display:block;position:fixed;top:96px;right:calc((100vw - 1000px)/2 - 236px);width:210px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(124,92,255,.10)}
+ .side-sis h3{margin:0 0 10px;font-size:15px;color:var(--text)}
+ .side-sis a{display:block;padding:11px 12px;margin-top:8px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+ .side-sis a:hover{border-color:var(--accent);transform:translateY(-2px)}
+ .side-sis b{display:block;font-size:14px}
+ .side-sis span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+}

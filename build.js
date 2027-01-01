@@ -27,7 +27,8 @@ ${adHead}</head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="${depth}"><b>AI</b>${NAME}</a><nav class="nav">${NAV.map(([id, n]) => `<a href="${depth}#${id}">${n}</a>`).join("")}</nav></div></header>
 `;
-const foot = (depth) => `<footer><div class="wrap"><a href="${depth}">${NAME} 홈</a><a href="${depth}privacy">개인정보처리방침</a><a href="${depth}terms">이용약관</a><a href="${depth}contact">문의하기</a><a href="${depth}sitemap.xml">사이트맵</a><br><span class="sis">함께 보면 좋은 사이트: ${SISTERS.map(([i, n, , u]) => `<a href="${u}">${i} ${n}</a>`).join("")}</span><br>© ${NAME} · 계산 도구는 브라우저에서만 계산하고 입력값을 저장하지 않아요.</div></footer>
+const sideSis = () => `<aside class="side-sis" aria-label="함께 보면 좋은 사이트"><h3>함께 보면 좋은 사이트</h3>${SISTERS.map(([i, n, d, u]) => `<a href="${u}"><b>${i} ${n}</b><span>${d}</span></a>`).join("")}</aside>`;
+const foot = (depth) => sideSis() + `<footer><div class="wrap"><a href="${depth}">${NAME} 홈</a><a href="${depth}privacy">개인정보처리방침</a><a href="${depth}terms">이용약관</a><a href="${depth}contact">문의하기</a><a href="${depth}sitemap.xml">사이트맵</a><br><span class="sis">함께 보면 좋은 사이트: ${SISTERS.map(([i, n, , u]) => `<a href="${u}">${i} ${n}</a>`).join("")}</span><br>© ${NAME} · 계산 도구는 브라우저에서만 계산하고 입력값을 저장하지 않아요.</div></footer>
 <script src="${depth}app.js"></script>
 </body>
 </html>
