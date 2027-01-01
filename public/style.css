@@ -140,3 +140,13 @@ td:first-child b{white-space:nowrap}
 [hidden]{display:none!important}
 .hint{display:block;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
 .left{align-self:center;font-size:13px;font-weight:700;color:var(--muted)}
+
+/* 카드 아이콘, 바로 써 보기, 자매 사이트 */
+.tool .ico{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:13px;font-size:22px;margin-bottom:8px;background:color-mix(in srgb,var(--c,var(--accent)) 13%,var(--card))}
+.tool .ico+.tag{display:block;width:max-content}
+.pop .cathead{border-left-color:var(--accent2)}
+.sisters .cathead{border-left-color:var(--accent)}
+.sis-card{padding-bottom:16px}
+footer .sis{display:inline-block;margin-top:6px}
+footer .sis a{margin-right:12px}
+@media (max-width:640px){.tool .ico{width:36px;height:36px;font-size:19px;border-radius:11px}}

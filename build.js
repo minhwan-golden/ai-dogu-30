@@ -9,6 +9,9 @@ const NAME = "AI 도구함";
 const OUT = path.join(__dirname, "public");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const catName = (id) => CATS.find((c) => c.id === id).name;
+const ICON = {"pyeong": "🏠", "age": "🎂", "dday": "📅", "percent": "💯", "unit": "📐", "dutch": "🧾", "discount": "🏷️", "loan": "🏦", "saving": "🐷", "wage": "💵", "count": "🔢", "keyword": "🔑", "password": "🔐", "nickname": "✏️", "fortune": "🔮", "ladder": "🎲", "blog": "📝", "sns": "📱", "product": "🛍️", "youtube": "🎬", "spell": "✅", "poem": "🎵", "translate": "🌐", "foreign-mail": "✉️", "summary": "📄", "minutes": "🗒️", "email": "📧", "report": "📊", "excel": "📈", "cover-letter": "💼", "interview": "🎤", "idea": "💡", "explain": "🧠", "quiz": "❓", "english": "🗣️", "math": "➗", "code-explain": "💻", "code-make": "⌨️", "error": "🛠️", "recipe": "🍳", "travel": "✈️", "gift": "🎁", "workout": "💪"};
+const POPULAR = ["loan", "pyeong", "age", "spell", "translate", "email"];
+const SISTERS = [["🌸", "뽀송이 AI 생활도구", "운세, 꿈해몽, 이름 짓기", "https://ai-dogu.kr"], ["🎮", "잠깐플레이", "잠깐 쉬어 가는 미니게임", "https://play.ai-dogu.kr"], ["🌿", "M.H LIFE TOOLS", "생활 도구 모음", "https://life.ai-dogu.kr"]];
 const NAV = CATS.map((c) => [c.id, c.name]); // 분류 9개 모두 메뉴에
 
 const head = (title, desc, depth, url) => `<!DOCTYPE html>
@@ -24,7 +27,7 @@ ${adHead}</head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="${depth}"><b>AI</b>${NAME}</a><nav class="nav">${NAV.map(([id, n]) => `<a href="${depth}#${id}">${n}</a>`).join("")}</nav></div></header>
 `;
-const foot = (depth) => `<footer><div class="wrap"><a href="${depth}">${NAME} 홈</a><a href="${depth}privacy">개인정보처리방침</a><a href="${depth}terms">이용약관</a><a href="${depth}contact">문의하기</a><a href="${depth}sitemap.xml">사이트맵</a><br>© ${NAME} · 계산 도구는 브라우저에서만 계산하고 입력값을 저장하지 않아요.</div></footer>
+const foot = (depth) => `<footer><div class="wrap"><a href="${depth}">${NAME} 홈</a><a href="${depth}privacy">개인정보처리방침</a><a href="${depth}terms">이용약관</a><a href="${depth}contact">문의하기</a><a href="${depth}sitemap.xml">사이트맵</a><br><span class="sis">함께 보면 좋은 사이트: ${SISTERS.map(([i, n, , u]) => `<a href="${u}">${i} ${n}</a>`).join("")}</span><br>© ${NAME} · 계산 도구는 브라우저에서만 계산하고 입력값을 저장하지 않아요.</div></footer>
 <script src="${depth}app.js"></script>
 </body>
 </html>
@@ -75,7 +78,7 @@ ${related.length ? `<section class="sec"><h2>함께 쓰기 좋은 도구</h2><di
   return body;
 }
 
-const card = (depth) => (t) => `<a class="tool" data-k="${esc(catName(t.cat))}" href="${depth}tools/${t.slug}"><span class="tag${t.kind === "ai" ? " ai" : ""}">${t.kind === "ai" ? "AI" : "바로 계산"}</span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><span class="go" aria-hidden="true">→</span></a>`;
+const card = (depth) => (t) => `<a class="tool" data-k="${esc(catName(t.cat))}" href="${depth}tools/${t.slug}" style="--c:${(CAT_INFO[t.cat] || [])[0] || "var(--accent)"}"><span class="ico" aria-hidden="true">${ICON[t.slug] || "🧰"}</span><span class="tag${t.kind === "ai" ? " ai" : ""}">${t.kind === "ai" ? "AI" : "바로 계산"}</span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><span class="go" aria-hidden="true">→</span></a>`;
 
 const CAT_INFO = {
   calc: ["#0ea5e9", "평수, 나이, 날짜처럼 자주 찾는 계산"],
@@ -102,6 +105,7 @@ function indexPage() {
 </div></section>
 <div class="wrap">
 <nav class="catnav" aria-label="분류">${CATS.map((c) => `<a href="#${c.id}" style="--c:${(CAT_INFO[c.id] || [])[0] || "var(--accent)"}"><i></i>${c.name}<em>${TOOLS.filter((t) => t.cat === c.id).length}</em></a>`).join("")}</nav>
+<section class="sec pop" id="pop"><div class="cathead"><h2>바로 써 보기 좋은 도구</h2><p>처음 오셨다면 이것부터 눌러 보세요</p></div><div class="grid">${POPULAR.map((sl) => TOOLS.find((t) => t.slug === sl)).filter(Boolean).map(card("")).join("")}</div></section>
 `;
   CATS.forEach((c, i) => {
     const list = TOOLS.filter((t) => t.cat === c.id);
@@ -109,6 +113,7 @@ function indexPage() {
     h += `<section class="sec cat" id="${c.id}" style="--c:${color}"><div class="cathead"><h2>${c.name}</h2><span>${list.length}개</span>${note ? `<p>${note}</p>` : ""}</div><div class="grid">${list.map(card("")).join("")}</div></section>\n`;
     if (i === 0 || i === 4) h += ad();
   });
+  h += `<section class="sec sisters"><div class="cathead"><h2>함께 보면 좋은 사이트</h2><p>같은 곳에서 만든 무료 사이트예요</p></div><div class="grid">${SISTERS.map(([i, n, d, u]) => `<a class="tool sis-card" href="${u}"><span class="ico" aria-hidden="true">${i}</span><h3>${n}</h3><p>${d}</p><span class="go" aria-hidden="true">↗</span></a>`).join("")}</div></section>\n`;
   h += `</div></main>\n` + foot("");
   return h;
 }

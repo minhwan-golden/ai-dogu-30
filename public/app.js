@@ -144,13 +144,14 @@ document.querySelectorAll(".mail").forEach(function (el) {
 // 홈 검색: 적은 낱말이 들어간 도구만 보여 줌
 (function () {
   var f = document.getElementById("find"); if (!f) return;
-  var cards = [].slice.call(document.querySelectorAll("a.tool")), secs = [].slice.call(document.querySelectorAll("section.cat"));
+  var cards = [].slice.call(document.querySelectorAll("section.cat a.tool")), secs = [].slice.call(document.querySelectorAll("section.cat"));
   var none = document.getElementById("find-none");
   f.addEventListener("input", function () {
     var q = f.value.trim().toLowerCase().replace(/\s+/g, " "), words = q ? q.split(" ") : [], hit = 0;
     cards.forEach(function (c) { var t = (c.textContent + " " + (c.dataset.k || "")).toLowerCase(); var ok = words.every(function (w) { return t.indexOf(w) >= 0; }); c.hidden = !ok; if (ok) hit++; });
     secs.forEach(function (s) { s.hidden = !!q && !s.querySelector("a.tool:not([hidden])"); });
     none.hidden = !q || hit > 0;
+    [].forEach.call(document.querySelectorAll("section.pop, section.sisters"), function (s) { s.hidden = !!q; });
   });
-  f.addEventListener("keydown", function (e) { if (e.key === "Enter") { var first = document.querySelector("a.tool:not([hidden])"); if (first && f.value.trim()) first.focus(); } });
+  f.addEventListener("keydown", function (e) { if (e.key === "Enter") { var first = document.querySelector("section.cat a.tool:not([hidden])"); if (first && f.value.trim()) first.focus(); } });
 })();
