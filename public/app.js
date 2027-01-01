@@ -119,3 +119,10 @@
     $("go").disabled = false;
   };
 })();
+// 문의 메일 주소: 조각을 합쳐서 화면에만 보여 줌 (봇이 바로 긁어 가지 않게)
+document.querySelectorAll(".mail").forEach(function (el) {
+  var a = el.dataset.u + "@" + el.dataset.h;
+  var link = document.createElement("a");
+  link.href = "mailto:" + a; link.textContent = a;
+  el.textContent = ""; el.appendChild(link);
+});
