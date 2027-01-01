@@ -4,20 +4,21 @@ const fs = require("fs");
 const path = require("path");
 const { CATS, TOOLS } = require("./site/data");
 const EX = require("./site/examples");
-const SITE_URL = (process.env.SITE_URL || "https://ai-dogu-30.onrender.com").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL || "https://tools.ai-dogu.kr").replace(/\/$/, "");
 const NAME = "AI 도구함";
 const OUT = path.join(__dirname, "public");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const catName = (id) => CATS.find((c) => c.id === id).name;
 const NAV = [["calc", "생활 계산기"], ["money", "돈 계산"], ["text", "글자·텍스트"], ["write", "AI 글쓰기"], ["work", "AI 업무"]];
 
-const head = (title, desc, depth) => `<!DOCTYPE html>
+const head = (title, desc, depth, url) => `<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${SITE_URL}${url}">
 <link rel="stylesheet" href="${depth}style.css">
 ${adHead}</head>
 <body>
@@ -39,7 +40,7 @@ const ad = () => ADS_ON ? `<ins class="adsbygoogle" style="display:block;margin:
 function toolPage(t) {
   const isAi = t.kind === "ai";
   const related = TOOLS.filter((x) => x.cat === t.cat && x.slug !== t.slug).slice(0, 4);
-  let body = head(`${t.name} | ${NAME}`, `${t.desc} ${isAi ? "AI가 바로 답해 줘요." : "회원가입 없이 무료로 바로 계산돼요."}`, "../");
+  let body = head(`${t.name} | ${NAME}`, `${t.desc} ${isAi ? "AI가 바로 답해 줘요." : "회원가입 없이 무료로 바로 계산돼요."}`, "../", `/tools/${t.slug}.html`);
   body += `<main class="wrap">
 <div class="crumb"><a href="../">홈</a> / <a href="../#${t.cat}">${catName(t.cat)}</a> / ${esc(t.name)}</div>
 <span class="badge">${isAi ? "AI 도구 · 하루 사용 횟수 제한" : "AI 없이 바로 계산 · 무제한"}</span>
@@ -78,7 +79,7 @@ const card = (depth) => (t) => `<a class="tool" href="${depth}tools/${t.slug}.ht
 
 function indexPage() {
   const calcN = TOOLS.filter((t) => t.kind === "calc").length, aiN = TOOLS.length - calcN;
-  let h = head(`${NAME} | 무료 생활 계산기와 AI 도구 ${TOOLS.length}가지`, `평수 변환, 만 나이, 대출 이자, 글자 수 세기 같은 생활 계산기 ${calcN}가지와 글쓰기·번역·요약 AI 도구 ${aiN}가지를 회원가입 없이 무료로 써 보세요.`, "");
+  let h = head(`${NAME} | 무료 생활 계산기와 AI 도구 ${TOOLS.length}가지`, `평수 변환, 만 나이, 대출 이자, 글자 수 세기 같은 생활 계산기 ${calcN}가지와 글쓰기·번역·요약 AI 도구 ${aiN}가지를 회원가입 없이 무료로 써 보세요.`, "", "/");
   h += `<main class="wrap">
 <section style="padding:26px 0 6px"><div class="small" style="font-weight:700;color:var(--accent)">무료 · 회원가입 없음</div>
 <h1 style="font-size:30px">생활 계산기와 AI 도구 ${TOOLS.length}가지</h1>
